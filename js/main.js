@@ -1,20 +1,69 @@
 /*
- * Vlastní komponenty aplikace. Sem píše AI agent podle PLAN.md.
- * Ukázková komponenta níže jen přepíná barvu – klidně ji smažte.
+ * Vlastní komponenty aplikace VR Beat Pad.
  */
 
-AFRAME.registerComponent('zmen-barvu', {
+var audioCtx = null;
+var pocetUderu = 0;
+
+function prehrajTon(frekvence, typ) {
+  var AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContextClass) { return; }
+  if (!audioCtx) { audioCtx = new AudioContextClass(); }
+  if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+
+  var osc = audioCtx.createOscillator();
+  var gain = audioCtx.createGain();
+  osc.type = typ;
+  osc.frequency.setValueAtTime(frekvence, audioCtx.currentTime);
+
+  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + 0.35);
+}
+
+AFRAME.registerComponent('beat-pad', {
   schema: {
-    udalost: { default: 'click' }, // click | uchopeno | dotyk
-    barvy: { type: 'array', default: ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f'] }
+    nazev: { default: 'Pad' },
+    frekvence: { default: 220 },
+    typ: { default: 'sine' }
   },
   init: function () {
     var el = this.el;
-    var barvy = this.data.barvy;
-    var index = 0;
-    el.addEventListener(this.data.udalost, function () {
-      index = (index + 1) % barvy.length;
-      el.setAttribute('material', 'color', barvy[index]);
+    var data = this.data;
+    var puvodniBarva = el.getAttribute('color') || '#00f5d4';
+    var casovac = null;
+
+    el.addEventListener('dotyk', function () {
+      prehrajTon(data.frekvence, data.typ);
+
+      pocetUderu++;
+      var displej = document.querySelector('#displej');
+      if (displej) {
+        displej.setAttribute('value', data.nazev + ' | Udery: ' + pocetUderu);
+      }
+
+      el.setAttribute('material', 'color', '#ffffff');
+      if (casovac) { clearTimeout(casovac); }
+      casovac = setTimeout(function () {
+        el.setAttribute('material', 'color', puvodniBarva);
+      }, 150);
+    });
+  }
+});
+
+AFRAME.registerComponent('reset-displeje', {
+  init: function () {
+    this.el.addEventListener('dotyk', function () {
+      pocetUderu = 0;
+      prehrajTon(110, 'triangle');
+      var displej = document.querySelector('#displej');
+      if (displej) {
+        displej.setAttribute('value', 'Resetovano | Udery: 0');
+      }
     });
   }
 });
