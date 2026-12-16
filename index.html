@@ -33,12 +33,10 @@
     <a-box position="0 0.225 -1.22" width="2.2" height="0.46" depth="0.08" color="#757b82"></a-box>
 
     <!-- Obří městské rekvizity kolem holuba -->
-    <!-- Lavička vlevo -->
     <a-box position="-1.35 0.65 -0.7" width="0.5" height="0.08" depth="1.4" color="#6e472b"></a-box>
     <a-box position="-1.35 0.32 -0.2" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
     <a-box position="-1.35 0.32 -1.1" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
 
-    <!-- Odpadkový koš s popelníkem vpravo -->
     <a-cylinder position="1.25 0.55 -0.75" radius="0.28" height="1.1" color="#2d6a4f"></a-cylinder>
     <a-cylinder position="1.25 1.12 -0.75" radius="0.26" height="0.04" color="#555b61"></a-cylinder>
 
@@ -51,57 +49,57 @@
     <a-cylinder tlacitko restart-hry position="0.72 0.475 -0.35" radius="0.068" height="0.03" color="#e63946"></a-cylinder>
     <a-text value="NOVA HRA" position="0.72 0.46 -0.23" rotation="-90 0 0" align="center" width="0.9" color="#ffffff"></a-text>
 
-    <!-- Běžné vajgly (+1 bod) -->
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.45 0.475 -0.42" rotation="0 25 0">
+    <!-- Běžné vajgly (+1 bod) s klikacím hitboxem -->
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="-0.45 0.475 -0.42" rotation="0 25 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.15 0.475 -0.68" rotation="0 -40 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="-0.15 0.475 -0.68" rotation="0 -40 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.12 0.475 -0.38" rotation="0 75 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="0.12 0.475 -0.38" rotation="0 75 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.38 0.475 -0.62" rotation="0 15 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="0.38 0.475 -0.62" rotation="0 15 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.55 0.475 -0.78" rotation="0 110 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="-0.55 0.475 -0.78" rotation="0 110 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.02 0.475 -0.82" rotation="0 -15 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="0.02 0.475 -0.82" rotation="0 -15 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
       <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
-    </a-entity>
+    </a-box>
 
     <!-- Prémiové čerstvé žhnoucí vajgly (+3 body) -->
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="-0.25 0.475 -0.52" rotation="0 50 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="-0.25 0.475 -0.52" rotation="0 50 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.024" height="0.07" color="#e07a16"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.024" height="0.10" color="#ffffff"></a-cylinder>
       <a-cylinder position="0.096 0 0" rotation="0 0 90" radius="0.024" height="0.018" color="#ff4d00" material="emissive: #ff4d00; emissiveIntensity: 0.8"></a-cylinder>
       <a-sphere position="0.10 0.05 0" radius="0.018" color="#dcdcdc" opacity="0.6"></a-sphere>
-    </a-entity>
+    </a-box>
 
-    <a-entity class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="0.28 0.475 -0.45" rotation="0 -65 0">
+    <a-box class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="0.28 0.475 -0.45" rotation="0 -65 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
       <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.024" height="0.07" color="#e07a16"></a-cylinder>
       <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.024" height="0.10" color="#ffffff"></a-cylinder>
       <a-cylinder position="0.096 0 0" rotation="0 0 90" radius="0.024" height="0.018" color="#ff4d00" material="emissive: #ff4d00; emissiveIntensity: 0.8"></a-cylinder>
       <a-sphere position="0.10 0.05 0" radius="0.018" color="#dcdcdc" opacity="0.6"></a-sphere>
-    </a-entity>
+    </a-box>
 
   </a-scene>
 </body>
