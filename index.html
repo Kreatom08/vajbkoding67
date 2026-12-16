@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Holub VR: Sběrač vajglů</title>
+  <title>Simulátor bezďáka a holuba: Praha hl. n.</title>
   <script src="https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js"></script>
   <script src="js/interakce.js"></script>
   <script src="js/main.js"></script>
@@ -24,30 +24,76 @@
       <a-entity id="pravy-paprsek" paprsek-ruky="ruka: right"></a-entity>
     </a-entity>
 
-    <!-- ===== SCÉNA: Holubí simulátor na chodníku ===== -->
-    <a-sky color="#87b5d6"></a-sky>
+    <!-- ===== SCÉNA: Praha hlavní nádraží & Sherwood ===== -->
+    <a-sky color="#7ba7cc"></a-sky>
 
-    <!-- Silnice v pozadí a obří chodník / obrubník na dosah zobáku (y = 0.45) -->
-    <a-plane rotation="-90 0 0" width="30" height="30" color="#3b3e42"></a-plane>
-    <a-box position="0 0.225 -0.55" width="2.2" height="0.45" depth="1.3" color="#9aa0a6"></a-box>
-    <a-box position="0 0.225 -1.22" width="2.2" height="0.46" depth="0.08" color="#757b82"></a-box>
+    <!-- Asfalt a tráva parku Vrchlického sady (Sherwood) -->
+    <a-plane rotation="-90 0 0" width="50" height="50" color="#3b3e42"></a-plane>
+    <a-plane position="0 0.01 -9" rotation="-90 0 0" width="40" height="14" color="#386641"></a-plane>
 
-    <!-- Obří městské rekvizity kolem holuba -->
-    <a-box position="-1.35 0.65 -0.7" width="0.5" height="0.08" depth="1.4" color="#6e472b"></a-box>
-    <a-box position="-1.35 0.32 -0.2" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
-    <a-box position="-1.35 0.32 -1.1" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
+    <!-- Obří obrubník / chodník na dosah (horní deska y = 0.45) -->
+    <a-box position="0 0.225 -0.55" width="2.4" height="0.45" depth="1.3" color="#9aa0a6"></a-box>
+    <a-box position="0 0.225 -1.22" width="2.4" height="0.46" depth="0.08" color="#757b82"></a-box>
 
-    <a-cylinder position="1.25 0.55 -0.75" radius="0.28" height="1.1" color="#2d6a4f"></a-cylinder>
-    <a-cylinder position="1.25 1.12 -0.75" radius="0.26" height="0.04" color="#555b61"></a-cylinder>
+    <!-- Louže po Božkovu (objeví se během intra) -->
+    <a-entity id="zvratky" visible="false" position="-0.15 0.453 -0.48">
+      <a-cylinder radius="0.14" height="0.005" color="#8ac926"></a-cylinder>
+      <a-cylinder position="0.09 0.001 0.05" radius="0.07" height="0.005" color="#aacc00"></a-cylinder>
+      <a-cylinder position="-0.08 0.001 -0.04" radius="0.05" height="0.005" color="#6a994e"></a-cylinder>
+    </a-entity>
+
+    <!-- Lavička vlevo -->
+    <a-box position="-1.45 0.65 -0.7" width="0.5" height="0.08" depth="1.4" color="#6e472b"></a-box>
+    <a-box position="-1.45 0.32 -0.2" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
+    <a-box position="-1.45 0.32 -1.1" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
+
+    <!-- Odpadkový koš vpravo -->
+    <a-cylinder position="1.35 0.55 -0.75" radius="0.28" height="1.1" color="#2d6a4f"></a-cylinder>
+    <a-cylinder position="1.35 1.12 -0.75" radius="0.26" height="0.04" color="#555b61"></a-cylinder>
+
+    <!-- Pozadí: Praha hlavní nádraží (Fantova budova + cedule + stromy) -->
+    <a-entity id="hlavnak-pozadi" position="0 0 -13">
+      <!-- Hlavní průčelí Fantovy budovy -->
+      <a-box position="0 2.6 0" width="14" height="5.2" depth="2.5" color="#d4a373"></a-box>
+      <!-- Středová kopule a obloukové okno -->
+      <a-sphere position="0 5.3 0" radius="2.4" color="#457b9d" material="opacity: 0.85"></a-sphere>
+      <a-cylinder position="0 3.0 1.28" rotation="90 0 0" radius="1.4" height="0.1" color="#a8dadc"></a-cylinder>
+      <!-- Levá a pravá secesní věž -->
+      <a-box position="-5.8 3.6 0.2" width="2.2" height="7.2" depth="2.6" color="#bc8a5f"></a-box>
+      <a-cone position="-5.8 8.0 0.2" radius-bottom="1.6" radius-top="0.1" height="1.8" color="#3d405b"></a-cone>
+      <a-box position="5.8 3.6 0.2" width="2.2" height="7.2" depth="2.6" color="#bc8a5f"></a-box>
+      <a-cone position="5.8 8.0 0.2" radius-bottom="1.6" radius-top="0.1" height="1.8" color="#3d405b"></a-cone>
+
+      <!-- Nádražní cedule PRAHA HLAVNÍ NÁDRAŽÍ -->
+      <a-box position="0 1.8 4.5" width="4.4" height="0.75" depth="0.12" color="#e63946"></a-box>
+      <a-box position="0 1.8 4.52" width="4.2" height="0.6" depth="0.12" color="#1d3557"></a-box>
+      <a-text value="PRAHA HLAVNI NADRAZI" position="0 1.8 4.6" align="center" width="7.2" color="#ffffff"></a-text>
+      <a-cylinder position="-1.9 0.9 4.5" radius="0.06" height="1.8" color="#333"></a-cylinder>
+      <a-cylinder position="1.9 0.9 4.5" radius="0.06" height="1.8" color="#333"></a-cylinder>
+
+      <!-- Stromy v parku Sherwood -->
+      <a-cylinder position="-8.5 1.2 4" radius="0.22" height="2.4" color="#5c4033"></a-cylinder>
+      <a-sphere position="-8.5 3.1 4" radius="1.5" color="#2d6a4f"></a-sphere>
+      <a-cylinder position="8.5 1.2 4" radius="0.22" height="2.4" color="#5c4033"></a-cylinder>
+      <a-sphere position="8.5 3.1 4" radius="1.5" color="#2d6a4f"></a-sphere>
+    </a-entity>
 
     <!-- Informační cedule nad chodníkem -->
-    <a-box position="0 1.25 -1.15" width="1.15" height="0.28" depth="0.04" color="#22262b"></a-box>
-    <a-text id="hud-text" value="VRKU! Klovni do vajglu (45 s) | Body: 0" position="0 1.25 -1.12" align="center" width="1.8" color="#ffd166"></a-text>
+    <a-box position="0 1.25 -1.15" width="1.25" height="0.28" depth="0.04" color="#22262b"></a-box>
+    <a-text id="hud-text" value="Klikni na BOZKOV nebo NOVA HRA!" position="0 1.25 -1.12" align="center" width="1.85" color="#ffd166"></a-text>
+
+    <!-- Startovní flaška Božkova na chodníku (spustí intro) -->
+    <a-box id="bozkov-start" class="clickable" dotyk start-intro position="-0.72 0.56 -0.36" width="0.14" height="0.24" depth="0.14" material="opacity: 0; transparent: true">
+      <a-cylinder position="0 -0.02 0" radius="0.042" height="0.16" color="#2b9348"></a-cylinder>
+      <a-cylinder position="0 0.08 0" radius="0.016" height="0.06" color="#2b9348"></a-cylinder>
+      <a-cylinder position="0 0.115 0" radius="0.018" height="0.02" color="#f4a261"></a-cylinder>
+      <a-cylinder position="0 -0.02 0" radius="0.043" height="0.07" color="#ffd166"></a-cylinder>
+    </a-box>
 
     <!-- Tlačítko Nová hra vpravo na obrubníku -->
-    <a-cylinder position="0.72 0.455 -0.35" radius="0.08" height="0.015" color="#222"></a-cylinder>
-    <a-cylinder tlacitko restart-hry position="0.72 0.475 -0.35" radius="0.068" height="0.03" color="#e63946"></a-cylinder>
-    <a-text value="NOVA HRA" position="0.72 0.46 -0.23" rotation="-90 0 0" align="center" width="0.9" color="#ffffff"></a-text>
+    <a-cylinder position="0.76 0.455 -0.35" radius="0.08" height="0.015" color="#222"></a-cylinder>
+    <a-cylinder tlacitko restart-hry position="0.76 0.475 -0.35" radius="0.068" height="0.03" color="#e63946"></a-cylinder>
+    <a-text value="NOVA HRA" position="0.76 0.46 -0.23" rotation="-90 0 0" align="center" width="0.9" color="#ffffff"></a-text>
 
     <!-- Běžné vajgly (+1 bod) s klikacím hitboxem -->
     <a-box class="clickable" grabbable dotyk vajgl="body: 1" position="-0.45 0.475 -0.42" rotation="0 25 0" width="0.22" height="0.08" depth="0.10" material="opacity: 0; transparent: true">
