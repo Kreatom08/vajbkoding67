@@ -1,5 +1,5 @@
 /*
- * Komponenty pro hru Holub VR: Sběrač vajglů (s zapalováním v zobáku).
+ * Komponenty pro Simulátor bezďáka a holuba na Hlavním nádraží v Praze.
  */
 
 var stavHry = {
@@ -7,7 +7,9 @@ var stavHry = {
   cas: 45,
   bezi: false,
   konec: false,
+  introBezi: false,
   interval: null,
+  introCasovace: [],
   audioCtx: null,
   zobak: null,
   cigareta: null,
@@ -15,7 +17,11 @@ var stavHry = {
   plamen: null,
   kourCastice: [],
   kouriCas: 0,
-  plamenCas: 0
+  plamenCas: 0,
+  introFlaska: null,
+  introMobil: null,
+  introCara: null,
+  flashKoule: null
 };
 
 function ziskejAudioCtx() {
@@ -26,13 +32,92 @@ function ziskejAudioCtx() {
   return stavHry.audioCtx;
 }
 
-// Syntetické škrtnutí zapalovače + zažehnutí plamene
+function prehrajPití() {
+  var ctx = ziskejAudioCtx();
+  if (!ctx) { return; }
+  var now = ctx.currentTime;
+  for (var i = 0; i < 4; i++) {
+    var t = now + i * 0.28;
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(160, t);
+    osc.frequency.exponentialRampToValueAtTime(340, t + 0.14);
+    gain.gain.setValueAtTime(0.24, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.16);
+  }
+}
+
+function prehrajBliti() {
+  var ctx = ziskejAudioCtx();
+  if (!ctx) { return; }
+  var now = ctx.currentTime;
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(150, now);
+  osc.frequency.linearRampToValueAtTime(65, now + 0.75);
+  gain.gain.setValueAtTime(0.28, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.8);
+}
+
+function prehrajSnupnuti() {
+  var ctx = ziskejAudioCtx();
+  if (!ctx) { return; }
+  var now = ctx.currentTime;
+  var delka = Math.floor(ctx.sampleRate * 0.35);
+  var buffer = ctx.createBuffer(1, delka, ctx.sampleRate);
+  var data = buffer.getChannelData(0);
+  for (var i = 0; i < delka; i++) {
+    data[i] = (Math.random() * 2 - 1) * Math.sin((i / delka) * Math.PI);
+  }
+  var sum = ctx.createBufferSource();
+  sum.buffer = buffer;
+
+  var filtr = ctx.createBiquadFilter();
+  filtr.type = 'bandpass';
+  filtr.frequency.setValueAtTime(2200, now);
+
+  var gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.32, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+  sum.connect(filtr);
+  filtr.connect(gain);
+  gain.connect(ctx.destination);
+  sum.start(now);
+}
+
+function prehrajTransformaci() {
+  var ctx = ziskejAudioCtx();
+  if (!ctx) { return; }
+  var now = ctx.currentTime;
+  var osc = ctx.createOscillator();
+  var gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(140, now);
+  osc.frequency.exponentialRampToValueAtTime(880, now + 0.9);
+  gain.gain.setValueAtTime(0.28, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.95);
+}
+
 function prehrajZapalovac() {
   var ctx = ziskejAudioCtx();
   if (!ctx) { return; }
   var now = ctx.currentTime;
 
-  // Kovové cvaknutí kamínku
   var osc = ctx.createOscillator();
   var clickGain = ctx.createGain();
   osc.type = 'square';
@@ -45,7 +130,6 @@ function prehrajZapalovac() {
   osc.start(now);
   osc.stop(now + 0.045);
 
-  // Krátké zašumění plynu při zapálení
   var delka = Math.floor(ctx.sampleRate * 0.22);
   var buffer = ctx.createBuffer(1, delka, ctx.sampleRate);
   var data = buffer.getChannelData(0);
@@ -69,11 +153,10 @@ function prehrajZapalovac() {
   sum.start(now + 0.03);
 }
 
-// Holubí "vrků" po zapálení
 function prehrajVrku(jeBonus) {
   var ctx = ziskejAudioCtx();
   if (!ctx) { return; }
-  var now = ctx.currentTime + 0.18;
+  var now = ctx.currentTime + 0.12;
   var osc = ctx.createOscillator();
   var gain = ctx.createGain();
 
@@ -93,9 +176,14 @@ function prehrajVrku(jeBonus) {
   osc.stop(now + 0.28);
 }
 
-function aktualizujHud(zpravaNavic) {
+function aktualizujHud(zpravaNavic, barva) {
   var hud = document.querySelector('#hud-text');
   if (!hud) { return; }
+  if (stavHry.introBezi) {
+    hud.setAttribute('value', zpravaNavic || 'Promena v holuba...');
+    hud.setAttribute('color', barva || '#90e0ef');
+    return;
+  }
   if (stavHry.konec) {
     hud.setAttribute('value', 'KONEC! Vykoureno: ' + stavHry.body + ' b. | Zmni NOVA HRA');
     hud.setAttribute('color', '#ff6b6b');
@@ -103,11 +191,11 @@ function aktualizujHud(zpravaNavic) {
   }
   var prefix = zpravaNavic ? zpravaNavic + ' | ' : '';
   hud.setAttribute('value', prefix + 'Cas: ' + stavHry.cas + 's | Body: ' + stavHry.body);
-  hud.setAttribute('color', '#ffd166');
+  hud.setAttribute('color', barva || '#ffd166');
 }
 
 function spustCasovac() {
-  if (stavHry.bezi || stavHry.konec) { return; }
+  if (stavHry.bezi || stavHry.konec || stavHry.introBezi) { return; }
   stavHry.bezi = true;
   stavHry.interval = setInterval(function () {
     stavHry.cas--;
@@ -136,12 +224,100 @@ function zapalVajglVZobaku(jeBonus) {
   if (stavHry.plamen) { stavHry.plamen.setAttribute('visible', true); }
 }
 
+function spustIntroSekvenci() {
+  if (stavHry.introBezi) { return; }
+
+  for (var i = 0; i < stavHry.introCasovace.length; i++) {
+    clearTimeout(stavHry.introCasovace[i]);
+  }
+  stavHry.introCasovace = [];
+  if (stavHry.interval) { clearInterval(stavHry.interval); }
+
+  stavHry.body = 0;
+  stavHry.cas = 45;
+  stavHry.bezi = false;
+  stavHry.konec = false;
+  stavHry.introBezi = true;
+  stavHry.kouriCas = 0;
+  stavHry.plamenCas = 0;
+
+  if (stavHry.zobak) { stavHry.zobak.setAttribute('visible', false); }
+  if (stavHry.cigareta) { stavHry.cigareta.setAttribute('visible', false); }
+  if (stavHry.plamen) { stavHry.plamen.setAttribute('visible', false); }
+  for (var j = 0; j < stavHry.kourCastice.length; j++) {
+    stavHry.kourCastice[j].el.setAttribute('visible', false);
+  }
+
+  var bozkovStart = document.querySelector('#bozkov-start');
+  if (bozkovStart) { bozkovStart.setAttribute('visible', false); }
+
+  var zvratky = document.querySelector('#zvratky');
+  if (zvratky) { zvratky.setAttribute('visible', false); }
+
+  // Zvedneme hráče na výšku člověka (bezďáka na lavičce/chodníku)
+  var hrac = document.querySelector('#hrac');
+  if (hrac) { hrac.setAttribute('position', '0 0.35 0'); }
+
+  // KROK 1: Dopití Božkova
+  if (stavHry.introFlaska) {
+    stavHry.introFlaska.setAttribute('position', '0.08 -0.06 -0.28');
+    stavHry.introFlaska.setAttribute('rotation', '115 0 -15');
+    stavHry.introFlaska.setAttribute('visible', true);
+  }
+  prehrajPití();
+  aktualizujHud('1/3 Dopijis Bozkov z vecerky...', '#80ed99');
+
+  // KROK 2: Poblije se na chodník
+  stavHry.introCasovace.push(setTimeout(function () {
+    if (stavHry.introFlaska) { stavHry.introFlaska.setAttribute('visible', false); }
+    if (zvratky) { zvratky.setAttribute('visible', true); }
+    prehrajBliti();
+    aktualizujHud('2/3 Bleee! Trochu se to zvrtlo...', '#aacc00');
+  }, 1800));
+
+  // KROK 3: Vytáhne mobil s čárou
+  stavHry.introCasovace.push(setTimeout(function () {
+    if (stavHry.introMobil) { stavHry.introMobil.setAttribute('visible', true); }
+    if (stavHry.introCara) { stavHry.introCara.setAttribute('visible', true); }
+    aktualizujHud('3/3 Jeste jedna cara na Hlavaku...', '#ffffff');
+  }, 3400));
+
+  // Šňupnutí čáry
+  stavHry.introCasovace.push(setTimeout(function () {
+    if (stavHry.introCara) { stavHry.introCara.setAttribute('visible', false); }
+    prehrajSnupnuti();
+    aktualizujHud('JEDE TO! Halucinace...', '#48cae4');
+  }, 4400));
+
+  // KROK 4: Záblesk a proměna v holuba
+  stavHry.introCasovace.push(setTimeout(function () {
+    if (stavHry.introMobil) { stavHry.introMobil.setAttribute('visible', false); }
+    if (stavHry.flashKoule) {
+      stavHry.flashKoule.setAttribute('material', 'opacity: 0.85; transparent: true; side: back');
+      stavHry.flashKoule.setAttribute('visible', true);
+    }
+    prehrajTransformaci();
+    aktualizujHud('PROMENA V HOLUBA!', '#ffbe0b');
+  }, 5000));
+
+  // KROK 5: Dopad na zem jako holub + start sbírání vajglů
+  stavHry.introCasovace.push(setTimeout(function () {
+    if (stavHry.flashKoule) { stavHry.flashKoule.setAttribute('visible', false); }
+    if (hrac) { hrac.setAttribute('position', '0 -0.4 0'); }
+    if (stavHry.zobak) { stavHry.zobak.setAttribute('visible', true); }
+    stavHry.introBezi = false;
+    prehrajVrku(true);
+    aktualizujHud('VRKU! Jsi holub - sbirej vajgly!');
+    spustCasovac();
+  }, 6100));
+}
+
 AFRAME.registerComponent('holub-hra', {
   init: function () {
     var kamera = document.querySelector('#kamera');
     if (!kamera || stavHry.zobak) { return; }
 
-    // Holubí zobák
+    // Holubí zobák (na začátku skrytý, dokud se hráč nepromění)
     var zobak = document.createElement('a-cone');
     zobak.setAttribute('radius-bottom', '0.028');
     zobak.setAttribute('radius-top', '0.003');
@@ -149,8 +325,63 @@ AFRAME.registerComponent('holub-hra', {
     zobak.setAttribute('color', '#f4a261');
     zobak.setAttribute('position', '0 -0.14 -0.24');
     zobak.setAttribute('rotation', '-82 0 0');
+    zobak.setAttribute('visible', false);
     kamera.appendChild(zobak);
     stavHry.zobak = zobak;
+
+    // Flaška Božkova v ruce během intra
+    var flaska = document.createElement('a-entity');
+    flaska.setAttribute('visible', false);
+    var teloFlasky = document.createElement('a-cylinder');
+    teloFlasky.setAttribute('radius', '0.038');
+    teloFlasky.setAttribute('height', '0.15');
+    teloFlasky.setAttribute('color', '#2b9348');
+    flaska.appendChild(teloFlasky);
+    var etiketa = document.createElement('a-cylinder');
+    etiketa.setAttribute('radius', '0.039');
+    etiketa.setAttribute('height', '0.065');
+    etiketa.setAttribute('color', '#ffd166');
+    flaska.appendChild(etiketa);
+    var hrdlo = document.createElement('a-cylinder');
+    hrdlo.setAttribute('radius', '0.014');
+    hrdlo.setAttribute('height', '0.06');
+    hrdlo.setAttribute('position', '0 0.10 0');
+    hrdlo.setAttribute('color', '#2b9348');
+    flaska.appendChild(hrdlo);
+    kamera.appendChild(flaska);
+    stavHry.introFlaska = flaska;
+
+    // Mobil / zrcátko s bílou čárou během intra
+    var mobil = document.createElement('a-entity');
+    mobil.setAttribute('position', '0 -0.13 -0.32');
+    mobil.setAttribute('rotation', '-55 0 0');
+    mobil.setAttribute('visible', false);
+    var displejMobilu = document.createElement('a-box');
+    displejMobilu.setAttribute('width', '0.11');
+    displejMobilu.setAttribute('height', '0.008');
+    displejMobilu.setAttribute('depth', '0.19');
+    displejMobilu.setAttribute('color', '#111111');
+    mobil.appendChild(displejMobilu);
+    var cara = document.createElement('a-box');
+    cara.setAttribute('position', '0 0.006 0');
+    cara.setAttribute('width', '0.007');
+    cara.setAttribute('height', '0.004');
+    cara.setAttribute('depth', '0.12');
+    cara.setAttribute('color', '#ffffff');
+    cara.setAttribute('material', 'emissive: #ffffff; emissiveIntensity: 0.7');
+    mobil.appendChild(cara);
+    stavHry.introCara = cara;
+    kamera.appendChild(mobil);
+    stavHry.introMobil = mobil;
+
+    // Záblesk kolem kamery při proměně
+    var flash = document.createElement('a-sphere');
+    flash.setAttribute('radius', '0.45');
+    flash.setAttribute('color', '#caf0f8');
+    flash.setAttribute('material', 'opacity: 0.85; transparent: true; side: back');
+    flash.setAttribute('visible', false);
+    kamera.appendChild(flash);
+    stavHry.flashKoule = flash;
 
     // Vajgl držený šikmo v zobáku
     var cigareta = document.createElement('a-entity');
@@ -181,7 +412,6 @@ AFRAME.registerComponent('holub-hra', {
     cigareta.appendChild(uhlik);
     stavHry.uhlik = uhlik;
 
-    // Plamínek zapalovače u špičky cigarety
     var plamen = document.createElement('a-cone');
     plamen.setAttribute('radius-bottom', '0.014');
     plamen.setAttribute('radius-top', '0.001');
@@ -197,7 +427,6 @@ AFRAME.registerComponent('holub-hra', {
     kamera.appendChild(cigareta);
     stavHry.cigareta = cigareta;
 
-    // Obláčky kouře stoupající ze špičky vajglu
     stavHry.kourCastice = [];
     for (var i = 0; i < 4; i++) {
       var oblacek = document.createElement('a-sphere');
@@ -259,6 +488,13 @@ AFRAME.registerComponent('holub-hra', {
   }
 });
 
+AFRAME.registerComponent('start-intro', {
+  init: function () {
+    this.el.addEventListener('dotyk', spustIntroSekvenci);
+    this.el.addEventListener('click', spustIntroSekvenci);
+  }
+});
+
 AFRAME.registerComponent('vajgl', {
   schema: {
     body: { default: 1 },
@@ -270,7 +506,7 @@ AFRAME.registerComponent('vajgl', {
     this.sebrano = false;
 
     var seber = function () {
-      if (self.sebrano || stavHry.konec) { return; }
+      if (self.sebrano || stavHry.konec || stavHry.introBezi) { return; }
       self.sebrano = true;
 
       spustCasovac();
@@ -303,21 +539,6 @@ AFRAME.registerComponent('vajgl', {
 
 AFRAME.registerComponent('restart-hry', {
   init: function () {
-    this.el.addEventListener('dotyk', function () {
-      if (stavHry.interval) { clearInterval(stavHry.interval); }
-      stavHry.body = 0;
-      stavHry.cas = 45;
-      stavHry.bezi = false;
-      stavHry.konec = false;
-      stavHry.kouriCas = 0;
-      stavHry.plamenCas = 0;
-      if (stavHry.cigareta) { stavHry.cigareta.setAttribute('visible', false); }
-      if (stavHry.plamen) { stavHry.plamen.setAttribute('visible', false); }
-      for (var i = 0; i < stavHry.kourCastice.length; i++) {
-        stavHry.kourCastice[i].el.setAttribute('visible', false);
-      }
-      prehrajVrku(true);
-      aktualizujHud('Nova hra');
-    });
+    this.el.addEventListener('dotyk', spustIntroSekvenci);
   }
 });
