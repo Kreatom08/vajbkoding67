@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VR Beat Pad</title>
+  <title>Holub VR: Sběrač vajglů</title>
   <script src="https://cdn.jsdelivr.net/npm/aframe@1.8.0/dist/aframe-v1.8.0.min.js"></script>
   <script src="js/interakce.js"></script>
   <script src="js/main.js"></script>
 </head>
 <body>
-  <a-scene>
+  <a-scene holub-hra>
 
     <!-- ===== NEMĚNIT: prostředí, světla, hráč, ruce s paprsky, kurzor myši ===== -->
     <a-entity light="type: ambient; intensity: 0.7"></a-entity>
@@ -24,41 +24,84 @@
       <a-entity id="pravy-paprsek" paprsek-ruky="ruka: right"></a-entity>
     </a-entity>
 
-    <!-- ===== SCÉNA: VR Beat Pad ===== -->
-    <a-sky color="#121024"></a-sky>
-    <a-plane rotation="-90 0 0" width="20" height="20" color="#1e1e28"></a-plane>
+    <!-- ===== SCÉNA: Holubí simulátor na chodníku ===== -->
+    <a-sky color="#87b5d6"></a-sky>
 
-    <!-- Displej nad stolem -->
-    <a-plane position="0 1.12 -0.82" width="0.85" height="0.22" color="#181825"></a-plane>
-    <a-text id="displej" value="VR Beat Pad | Udery: 0" position="0 1.12 -0.81" align="center" width="1.6" color="#00f5d4"></a-text>
+    <!-- Silnice v pozadí a obří chodník / obrubník na dosah zobáku (y = 0.45) -->
+    <a-plane rotation="-90 0 0" width="30" height="30" color="#3b3e42"></a-plane>
+    <a-box position="0 0.225 -0.55" width="2.2" height="0.45" depth="1.3" color="#9aa0a6"></a-box>
+    <a-box position="0 0.225 -1.22" width="2.2" height="0.46" depth="0.08" color="#757b82"></a-box>
 
-    <!-- Stůl (horní deska je ve výšce y = 0.80) -->
-    <a-box position="0 0.4 -0.55" width="1.05" height="0.8" depth="0.45" color="#262932"></a-box>
+    <!-- Obří městské rekvizity kolem holuba -->
+    <!-- Lavička vlevo -->
+    <a-box position="-1.35 0.65 -0.7" width="0.5" height="0.08" depth="1.4" color="#6e472b"></a-box>
+    <a-box position="-1.35 0.32 -0.2" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
+    <a-box position="-1.35 0.32 -1.1" width="0.45" height="0.64" depth="0.08" color="#2b2d30"></a-box>
 
-    <!-- Horní řada padů (z = -0.63) -->
-    <a-box position="-0.28 0.805 -0.63" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Bass C3; frekvence: 130.81; typ: triangle" position="-0.28 0.822 -0.63" width="0.15" height="0.025" depth="0.12" color="#00f5d4"></a-box>
+    <!-- Odpadkový koš s popelníkem vpravo -->
+    <a-cylinder position="1.25 0.55 -0.75" radius="0.28" height="1.1" color="#2d6a4f"></a-cylinder>
+    <a-cylinder position="1.25 1.12 -0.75" radius="0.26" height="0.04" color="#555b61"></a-cylinder>
 
-    <a-box position="-0.06 0.805 -0.63" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Lead E3; frekvence: 164.81; typ: sawtooth" position="-0.06 0.822 -0.63" width="0.15" height="0.025" depth="0.12" color="#ff007f"></a-box>
+    <!-- Informační cedule nad chodníkem -->
+    <a-box position="0 1.25 -1.15" width="1.15" height="0.28" depth="0.04" color="#22262b"></a-box>
+    <a-text id="hud-text" value="VRKU! Klovni do vajglu (45 s) | Body: 0" position="0 1.25 -1.12" align="center" width="1.8" color="#ffd166"></a-text>
 
-    <a-box position="0.16 0.805 -0.63" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Lead G3; frekvence: 196.00; typ: sawtooth" position="0.16 0.822 -0.63" width="0.15" height="0.025" depth="0.12" color="#fee440"></a-box>
+    <!-- Tlačítko Nová hra vpravo na obrubníku -->
+    <a-cylinder position="0.72 0.455 -0.35" radius="0.08" height="0.015" color="#222"></a-cylinder>
+    <a-cylinder tlacitko restart-hry position="0.72 0.475 -0.35" radius="0.068" height="0.03" color="#e63946"></a-cylinder>
+    <a-text value="NOVA HRA" position="0.72 0.46 -0.23" rotation="-90 0 0" align="center" width="0.9" color="#ffffff"></a-text>
 
-    <!-- Spodní řada padů (z = -0.46) -->
-    <a-box position="-0.28 0.805 -0.46" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Synth A3; frekvence: 220.00; typ: sine" position="-0.28 0.822 -0.46" width="0.15" height="0.025" depth="0.12" color="#00bbf9"></a-box>
+    <!-- Běžné vajgly (+1 bod) -->
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.45 0.475 -0.42" rotation="0 25 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
 
-    <a-box position="-0.06 0.805 -0.46" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Synth C4; frekvence: 261.63; typ: sine" position="-0.06 0.822 -0.46" width="0.15" height="0.025" depth="0.12" color="#9b5de5"></a-box>
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.15 0.475 -0.68" rotation="0 -40 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
 
-    <a-box position="0.16 0.805 -0.46" width="0.17" height="0.01" depth="0.14" color="#111"></a-box>
-    <a-box tlacitko beat-pad="nazev: Synth E4; frekvence: 329.63; typ: sine" position="0.16 0.822 -0.46" width="0.15" height="0.025" depth="0.12" color="#38b000"></a-box>
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.12 0.475 -0.38" rotation="0 75 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
 
-    <!-- Resetovací tlačítko vpravo -->
-    <a-cylinder position="0.38 0.805 -0.55" radius="0.065" height="0.01" color="#111"></a-cylinder>
-    <a-cylinder tlacitko reset-displeje position="0.38 0.822 -0.55" radius="0.055" height="0.025" color="#e74c3c"></a-cylinder>
-    <a-text value="RESET" position="0.38 0.81 -0.46" rotation="-90 0 0" align="center" width="0.8" color="#ffffff"></a-text>
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.38 0.475 -0.62" rotation="0 15 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
+
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="-0.55 0.475 -0.78" rotation="0 110 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
+
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 1" position="0.02 0.475 -0.82" rotation="0 -15 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.022" height="0.07" color="#d9822b"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.022" height="0.10" color="#f4f1ea"></a-cylinder>
+      <a-cylinder position="0.095 0 0" rotation="0 0 90" radius="0.022" height="0.015" color="#333333"></a-cylinder>
+    </a-entity>
+
+    <!-- Prémiové čerstvé žhnoucí vajgly (+3 body) -->
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="-0.25 0.475 -0.52" rotation="0 50 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.024" height="0.07" color="#e07a16"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.024" height="0.10" color="#ffffff"></a-cylinder>
+      <a-cylinder position="0.096 0 0" rotation="0 0 90" radius="0.024" height="0.018" color="#ff4d00" material="emissive: #ff4d00; emissiveIntensity: 0.8"></a-cylinder>
+      <a-sphere position="0.10 0.05 0" radius="0.018" color="#dcdcdc" opacity="0.6"></a-sphere>
+    </a-entity>
+
+    <a-entity class="clickable" grabbable dotyk vajgl="body: 3; cerstvy: true" position="0.28 0.475 -0.45" rotation="0 -65 0">
+      <a-cylinder position="-0.045 0 0" rotation="0 0 90" radius="0.024" height="0.07" color="#e07a16"></a-cylinder>
+      <a-cylinder position="0.04 0 0" rotation="0 0 90" radius="0.024" height="0.10" color="#ffffff"></a-cylinder>
+      <a-cylinder position="0.096 0 0" rotation="0 0 90" radius="0.024" height="0.018" color="#ff4d00" material="emissive: #ff4d00; emissiveIntensity: 0.8"></a-cylinder>
+      <a-sphere position="0.10 0.05 0" radius="0.018" color="#dcdcdc" opacity="0.6"></a-sphere>
+    </a-entity>
 
   </a-scene>
 </body>
